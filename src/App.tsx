@@ -1,0 +1,81 @@
+import { useMemo, useState } from 'react';
+import './App.css';
+import { CenterModeToggle } from './components/CenterModeToggle.tsx';
+import { DesignSummary } from './components/DesignSummary.tsx';
+import { DieStreetFields } from './components/DieStreetFields.tsx';
+import { ExportPanel } from './components/ExportPanel.tsx';
+import { PreviewCanvas } from './components/PreviewCanvas.tsx';
+import { WaferSizeField } from './components/WaferSizeField.tsx';
+import type { CenterMode } from './model/designParams.ts';
+import { computeDesignState, DEFAULT_INPUTS, type RawInputs } from './state/designState.ts';
+
+export function App() {
+  const [inputs, setInputs] = useState<RawInputs>(DEFAULT_INPUTS);
+  const state = useMemo(() => computeDesignState(inputs), [inputs]);
+
+  function setField<K extends keyof RawInputs>(field: K, value: RawInputs[K]) {
+    setInputs((prev) => ({ ...prev, [field]: value }));
+  }
+
+  return (
+    <div className="app">
+      <header>
+        <h1>Dicing Lane Designer</h1>
+        <p className="subtitle">
+          Design a wafer dicing-lane (street) layout and export it as a GDSII file or a 1-bit BMP lane mask
+          &mdash; entirely in your browser, no server involved.
+        </p>
+      </header>
+
+      <div className="layout">
+        <section className="form-panel">
+          <WaferSizeField
+            value={inputs.waferDiameterMm}
+            error={state.errors.waferDiameterMm}
+            onChange={(value) => setField('waferDiameterMm', value)}
+          />
+          <DieStreetFields
+            dieWidthUm={inputs.dieWidthUm}
+            dieHeightUm={inputs.dieHeightUm}
+            streetWidthUm={inputs.streetWidthUm}
+            errors={state.errors}
+            onChange={(field, value) => setField(field, value)}
+          />
+          <CenterModeToggle value={inputs.centerMode} onChange={(value: CenterMode) => setField('centerMode', value)} />
+
+          {state.noFit && (
+            <p className="no-fit-warning">
+              No dies fit on this wafer with these dimensions (columns={state.fit?.columns ?? 0}, rows=
+              {state.fit?.rows ?? 0}). Try a smaller die or street width, a larger wafer, or &quot;die at
+              center&quot; instead of &quot;street at center&quot;.
+            </p>
+          )}
+
+          <ExportPanel
+            filename={inputs.filename}
+            onFilenameChange={(value) => setField('filename', value)}
+            params={state.params}
+            laneRects={state.laneRects}
+            waferOutline={state.waferOutline}
+            disabled={!state.ready}
+          />
+        </section>
+
+        <section className="preview-panel">
+          {state.params ? (
+            <>
+              <PreviewCanvas params={state.params} waferOutline={state.waferOutline} />
+              <DesignSummary params={state.params} />
+            </>
+          ) : (
+            <p className="preview-placeholder">
+              {state.noFit
+                ? 'Adjust the values above to fit dies on the wafer.'
+                : 'Enter valid values above to see a preview.'}
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
