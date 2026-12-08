@@ -7,7 +7,7 @@ import { ExportPanel } from './components/ExportPanel.tsx';
 import { PreviewCanvas } from './components/PreviewCanvas.tsx';
 import { WaferSizeField } from './components/WaferSizeField.tsx';
 import type { CenterMode } from './model/designParams.ts';
-import { computeDesignState, DEFAULT_INPUTS, type RawInputs } from './state/designState.ts';
+import { computeDesignState, DEFAULT_INPUTS, MAX_GRID_ROWS_COLS, type RawInputs } from './state/designState.ts';
 
 export function App() {
   const [inputs, setInputs] = useState<RawInputs>(DEFAULT_INPUTS);
@@ -29,19 +29,28 @@ export function App() {
 
       <div className="layout">
         <section className="form-panel">
-          <WaferSizeField
-            value={inputs.waferDiameterMm}
-            error={state.errors.waferDiameterMm}
-            onChange={(value) => setField('waferDiameterMm', value)}
-          />
-          <DieStreetFields
-            dieWidthUm={inputs.dieWidthUm}
-            dieHeightUm={inputs.dieHeightUm}
-            streetWidthUm={inputs.streetWidthUm}
-            errors={state.errors}
-            onChange={(field, value) => setField(field, value)}
-          />
-          <CenterModeToggle value={inputs.centerMode} onChange={(value: CenterMode) => setField('centerMode', value)} />
+          <div className="form-section">
+            <h2 className="section-title">Wafer</h2>
+            <WaferSizeField
+              value={inputs.waferDiameterMm}
+              error={state.errors.waferDiameterMm}
+              onChange={(value) => setField('waferDiameterMm', value)}
+            />
+          </div>
+          <div className="form-section">
+            <h2 className="section-title">Die &amp; streets</h2>
+            <DieStreetFields
+              dieWidthUm={inputs.dieWidthUm}
+              dieHeightUm={inputs.dieHeightUm}
+              streetWidthUm={inputs.streetWidthUm}
+              errors={state.errors}
+              onChange={(field, value) => setField(field, value)}
+            />
+            <CenterModeToggle
+              value={inputs.centerMode}
+              onChange={(value: CenterMode) => setField('centerMode', value)}
+            />
+          </div>
 
           {state.noFit && (
             <p className="no-fit-warning">
@@ -51,26 +60,37 @@ export function App() {
             </p>
           )}
 
-          <ExportPanel
-            filename={inputs.filename}
-            onFilenameChange={(value) => setField('filename', value)}
-            params={state.params}
-            laneRects={state.laneRects}
-            waferOutline={state.waferOutline}
-            disabled={!state.ready}
-          />
+          {state.gridTooLarge && (
+            <p className="no-fit-warning">
+              Grid too large: the design would need more than {MAX_GRID_ROWS_COLS} dies along one axis or the
+              other. Try a larger die or street width.
+            </p>
+          )}
+
+          <div className="form-section">
+            <h2 className="section-title">Export</h2>
+            <ExportPanel
+              filename={inputs.filename}
+              onFilenameChange={(value) => setField('filename', value)}
+              params={state.params}
+              laneRects={state.laneRects}
+              waferOutline={state.waferOutline}
+              disabled={!state.ready}
+            />
+          </div>
         </section>
 
         <section className="preview-panel">
           {state.params ? (
             <>
+              <h2 className="section-title">Preview</h2>
               <PreviewCanvas params={state.params} waferOutline={state.waferOutline} />
               <DesignSummary params={state.params} />
             </>
           ) : (
             <p className="preview-placeholder">
-              {state.noFit
-                ? 'Adjust the values above to fit dies on the wafer.'
+              {state.noFit || state.gridTooLarge
+                ? 'Adjust the values above to see a preview.'
                 : 'Enter valid values above to see a preview.'}
             </p>
           )}
