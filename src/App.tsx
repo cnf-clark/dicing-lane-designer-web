@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import cnfLogo from './assets/cnf-logo.webp';
+import cnfLogoDark from './assets/cnf-logo-dark.webp';
 import './App.css';
 import { CenterModeToggle } from './components/CenterModeToggle.tsx';
 import { DesignSummary } from './components/DesignSummary.tsx';
@@ -20,11 +22,23 @@ export function App() {
   return (
     <div className="app">
       <header>
-        <h1>Dicing Lane Designer</h1>
-        <p className="subtitle">
-          Design a wafer dicing-lane (street) layout and export it as a GDSII file or a 1-bit BMP lane mask
-          &mdash; entirely in your browser, no server involved.
-        </p>
+        <div className="header-text">
+          <h1>Dicing Lane Designer</h1>
+          <p className="subtitle">
+            Design a wafer dicing-lane (street) layout and export it as a GDSII file or a 1-bit BMP lane mask
+            &mdash; entirely in your browser, no server involved.
+          </p>
+        </div>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcSet={cnfLogoDark} />
+          <img
+            className="header-logo"
+            src={cnfLogo}
+            alt="Cornell NanoScale Facility"
+            width={300}
+            height={101}
+          />
+        </picture>
       </header>
 
       <div className="layout">
