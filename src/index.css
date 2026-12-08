@@ -1,6 +1,18 @@
+/* Open Sans (latin subset, variable weight 300-800), embedded as a data
+   URI by the single-file build so the app keeps its CNF typography offline.
+   Licensed under the SIL Open Font License 1.1. */
+@font-face {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('./assets/open-sans-latin.woff2') format('woff2');
+}
+
 :root {
   color-scheme: light dark;
   font-family:
+    'Open Sans',
     ui-sans-serif,
     system-ui,
     -apple-system,
@@ -10,44 +22,61 @@
     Arial,
     sans-serif;
 
-  --bg: #f4f6fa;
+  /* CNF / Cornell palette: warm neutral grays on near-white, Cornell
+     carmine as the primary accent, CNF's flat-UI red family for hover. */
+  --bg: #fcfcfc;
   --panel-bg: #ffffff;
-  --border: #e3e8f0;
-  --control-border: #c8d2e0;
-  --text: #0f172a;
-  --muted: #51607a;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
+  --border: #e9e9e9;
+  --control-border: #d8d8d8;
+  --heading: #2f2f2f;
+  --text: #444444;
+  --muted: #757575;
+  --accent: #b31b1b;
+  --accent-hover: #8f1616;
   --accent-contrast: #ffffff;
-  --ring: rgb(37 99 235 / 0.22);
-  --error: #b91c1c;
-  --warning-bg: #fef3c7;
-  --warning-text: #92400e;
-  --warning-border: rgb(146 64 14 / 0.25);
+  --ring: rgb(179 27 27 / 0.22);
+  --error: #a51b00;
+  --warning-bg: #fdf8ed;
+  --warning-text: #734c00;
+  --warning-border: #f4daa6;
   --shadow:
-    0 1px 2px rgb(15 23 42 / 0.05),
-    0 10px 30px rgb(15 23 42 / 0.06);
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 24px rgb(0 0 0 / 0.05);
+
+  /* Preview canvas (read by PreviewCanvas.tsx via getComputedStyle). */
+  --canvas-field: #d4d4d4;
+  --canvas-die: #b31b1b;
+  --canvas-die-off: #9a9a9a;
+  --canvas-outline: #2e2e2e;
+  --canvas-mask: rgb(30 30 30 / 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f172a;
-    --panel-bg: #1e293b;
-    --border: #2e3d55;
-    --control-border: #3e5070;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --accent: #60a5fa;
-    --accent-hover: #7cb5fb;
-    --accent-contrast: #0f172a;
-    --ring: rgb(96 165 250 / 0.3);
-    --error: #f87171;
-    --warning-bg: #451a03;
-    --warning-text: #fbbf24;
-    --warning-border: rgb(251 191 36 / 0.3);
+    --bg: #1a1a1a;
+    --panel-bg: #222222;
+    --border: #333333;
+    --control-border: #464646;
+    --heading: #f0f0f0;
+    --text: #e2e2e2;
+    --muted: #a3a3a3;
+    --accent: #e2564d;
+    --accent-hover: #ea7168;
+    --accent-contrast: #201312;
+    --ring: rgb(226 86 77 / 0.35);
+    --error: #f0907d;
+    --warning-bg: #322708;
+    --warning-text: #eec26a;
+    --warning-border: rgb(224 150 0 / 0.35);
     --shadow:
       0 1px 2px rgb(0 0 0 / 0.4),
-      0 10px 30px rgb(0 0 0 / 0.3);
+      0 8px 24px rgb(0 0 0 / 0.3);
+
+    --canvas-field: #454545;
+    --canvas-die: #e2564d;
+    --canvas-die-off: #6b6b6b;
+    --canvas-outline: #e0e0e0;
+    --canvas-mask: rgb(0 0 0 / 0.45);
   }
 }
 

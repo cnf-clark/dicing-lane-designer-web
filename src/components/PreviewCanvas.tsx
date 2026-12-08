@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buildDieRectangles } from '../geometry/dieGrid.ts';
 import { pointInPolygon } from '../geometry/pointInPolygon.ts';
 import type { Point } from '../geometry/point.ts';
@@ -34,11 +34,34 @@ interface PreviewCanvasProps {
  */
 export function PreviewCanvas({ params, waferOutline, widthPx = 560, heightPx = 560 }: PreviewCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Track the color scheme so the canvas repaints with the theme's palette
+  // (the colors live in CSS custom properties, read below via getComputedStyle).
+  const [scheme, setScheme] = useState<'light' | 'dark'>(() =>
+    window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setScheme(mq.matches ? 'dark' : 'light');
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
+
+    // Theme-aware palette from CSS custom properties (see index.css).
+    const styles = getComputedStyle(canvas);
+    const canvasColor = (name: string, fallback: string) =>
+      styles.getPropertyValue(name).trim() || fallback;
+    const fieldColor = canvasColor('--canvas-field', '#d4d4d4');
+    const dieColor = canvasColor('--canvas-die', '#b31b1b');
+    const dieOffColor = canvasColor('--canvas-die-off', '#9a9a9a');
+    const outlineColor = canvasColor('--canvas-outline', '#2e2e2e');
+    const maskColor = canvasColor('--canvas-mask', 'rgb(30 30 30 / 0.45)');
 
     // HiDPI: back the canvas with device pixels and scale the context, so
     // the drawing is crisp on high-DPR displays. CSS (.preview-canvas)
@@ -75,7 +98,7 @@ export function PreviewCanvas({ params, waferOutline, widthPx = 560, heightPx = 
     ];
 
     // Lane background: the full field, showing through wherever a die isn't drawn.
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = fieldColor;
     const [fx0, fy0] = toPx(outerXMin(params), outerYMax(params));
     ctx.fillRect(fx0, fy0, (outerXMax(params) - outerXMin(params)) * scale, (outerYMax(params) - outerYMin(params)) * scale);
 
@@ -105,7 +128,7 @@ export function PreviewCanvas({ params, waferOutline, widthPx = 560, heightPx = 
       const rSq = cx * cx + cy * cy;
       const onWafer =
         rSq <= rMinSq ? true : rSq > rMaxSq ? false : pointInPolygon({ x: cx, y: cy }, waferOutline);
-      ctx.fillStyle = onWafer ? '#2563eb' : '#94a3b8';
+      ctx.fillStyle = onWafer ? dieColor : dieOffColor;
       const [x0, y0] = toPx(die.x0, die.y1);
       ctx.fillRect(x0, y0, (die.x1 - die.x0) * scale, (die.y1 - die.y0) * scale);
     }
@@ -124,14 +147,14 @@ export function PreviewCanvas({ params, waferOutline, widthPx = 560, heightPx = 
       // included) via an even-odd fill against a full-canvas rectangle.
       const maskPath = new Path2D(outlinePath);
       maskPath.rect(0, 0, widthPx, heightPx);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.fillStyle = maskColor;
       ctx.fill(maskPath, 'evenodd');
 
-      ctx.strokeStyle = '#0f172a';
+      ctx.strokeStyle = outlineColor;
       ctx.lineWidth = 1.5;
       ctx.stroke(outlinePath);
     }
-  }, [params, waferOutline, widthPx, heightPx]);
+  }, [params, waferOutline, widthPx, heightPx, scheme]);
 
   return <canvas ref={canvasRef} width={widthPx} height={heightPx} className="preview-canvas" />;
 }
