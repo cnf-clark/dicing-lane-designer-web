@@ -29,19 +29,28 @@ export function App() {
 
       <div className="layout">
         <section className="form-panel">
-          <WaferSizeField
-            value={inputs.waferDiameterMm}
-            error={state.errors.waferDiameterMm}
-            onChange={(value) => setField('waferDiameterMm', value)}
-          />
-          <DieStreetFields
-            dieWidthUm={inputs.dieWidthUm}
-            dieHeightUm={inputs.dieHeightUm}
-            streetWidthUm={inputs.streetWidthUm}
-            errors={state.errors}
-            onChange={(field, value) => setField(field, value)}
-          />
-          <CenterModeToggle value={inputs.centerMode} onChange={(value: CenterMode) => setField('centerMode', value)} />
+          <div className="form-section">
+            <h2 className="section-title">Wafer</h2>
+            <WaferSizeField
+              value={inputs.waferDiameterMm}
+              error={state.errors.waferDiameterMm}
+              onChange={(value) => setField('waferDiameterMm', value)}
+            />
+          </div>
+          <div className="form-section">
+            <h2 className="section-title">Die &amp; streets</h2>
+            <DieStreetFields
+              dieWidthUm={inputs.dieWidthUm}
+              dieHeightUm={inputs.dieHeightUm}
+              streetWidthUm={inputs.streetWidthUm}
+              errors={state.errors}
+              onChange={(field, value) => setField(field, value)}
+            />
+            <CenterModeToggle
+              value={inputs.centerMode}
+              onChange={(value: CenterMode) => setField('centerMode', value)}
+            />
+          </div>
 
           {state.noFit && (
             <p className="no-fit-warning">
@@ -58,19 +67,23 @@ export function App() {
             </p>
           )}
 
-          <ExportPanel
-            filename={inputs.filename}
-            onFilenameChange={(value) => setField('filename', value)}
-            params={state.params}
-            laneRects={state.laneRects}
-            waferOutline={state.waferOutline}
-            disabled={!state.ready}
-          />
+          <div className="form-section">
+            <h2 className="section-title">Export</h2>
+            <ExportPanel
+              filename={inputs.filename}
+              onFilenameChange={(value) => setField('filename', value)}
+              params={state.params}
+              laneRects={state.laneRects}
+              waferOutline={state.waferOutline}
+              disabled={!state.ready}
+            />
+          </div>
         </section>
 
         <section className="preview-panel">
           {state.params ? (
             <>
+              <h2 className="section-title">Preview</h2>
               <PreviewCanvas params={state.params} waferOutline={state.waferOutline} />
               <DesignSummary params={state.params} />
             </>

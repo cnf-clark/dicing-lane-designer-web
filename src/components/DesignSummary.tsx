@@ -21,6 +21,7 @@ export function DesignSummary({ params }: DesignSummaryProps) {
   const centerLabel = params.centerMode === 'die' ? 'a DIE' : 'a STREET (crosshair)';
   return (
     <div className="design-summary">
+      <h2 className="section-title">Design summary</h2>
       <dl>
         <div>
           <dt>Wafer</dt>
