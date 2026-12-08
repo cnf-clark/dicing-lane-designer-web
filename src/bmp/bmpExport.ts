@@ -69,7 +69,10 @@ function ceilPx(sizeUm: number, umPerPx: number): number {
  * resulting image dimensions and file size (or why there aren't any).
  */
 export function planBmpExport(params: DesignParams, rawUmPerPx: string): BmpPlan {
-  const umPerPx = Number.parseFloat(rawUmPerPx);
+  // Strict parse: the whole (trimmed) string must be a number, so "10abc"
+  // is rejected instead of silently becoming 10 (parseFloat would accept it).
+  const trimmed = rawUmPerPx.trim();
+  const umPerPx = trimmed === '' ? Number.NaN : Number(trimmed);
   if (!Number.isFinite(umPerPx) || umPerPx <= 0) {
     return { ...NO_PLAN, error: 'Resolution must be greater than 0.' };
   }

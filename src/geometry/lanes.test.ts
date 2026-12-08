@@ -15,6 +15,21 @@ function area(r: Rect): number {
   return (r.x1 - r.x0) * (r.y1 - r.y0);
 }
 
+/**
+ * All overlapping pairs, checked in one pass and asserted once. Collecting
+ * violations instead of calling expect() per pair keeps the pairwise sweep
+ * cheap -- ~1M expect() calls dominated the suite's runtime.
+ */
+function overlappingPairs(rects: Rect[]): Array<[number, number]> {
+  const violations: Array<[number, number]> = [];
+  for (let i = 0; i < rects.length; i++) {
+    for (let j = i + 1; j < rects.length; j++) {
+      if (rectsOverlap(rects[i], rects[j])) violations.push([i, j]);
+    }
+  }
+  return violations;
+}
+
 describe('buildLaneRectangles', () => {
   it('produces no overlapping rectangles, with margin on both axes', () => {
     const params: DesignParams = {
@@ -29,11 +44,7 @@ describe('buildLaneRectangles', () => {
       marginYUm: 20,
     };
     const rects = buildLaneRectangles(params);
-    for (let i = 0; i < rects.length; i++) {
-      for (let j = i + 1; j < rects.length; j++) {
-        expect(rectsOverlap(rects[i], rects[j])).toBe(false);
-      }
-    }
+    expect(overlappingPairs(rects)).toEqual([]);
   });
 
   it('exactly tiles outer-rect-minus-dies by total area, with margin', () => {
@@ -81,10 +92,6 @@ describe('buildLaneRectangles', () => {
     const dieArea = params.rows * params.columns * params.dieWidthUm * params.dieHeightUm;
     expect(totalLaneArea).toBeCloseTo(outerWidth(params) * outerHeight(params) - dieArea, 6);
 
-    for (let i = 0; i < rects.length; i++) {
-      for (let j = i + 1; j < rects.length; j++) {
-        expect(rectsOverlap(rects[i], rects[j])).toBe(false);
-      }
-    }
+    expect(overlappingPairs(rects)).toEqual([]);
   });
 });

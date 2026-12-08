@@ -7,7 +7,7 @@ import { ExportPanel } from './components/ExportPanel.tsx';
 import { PreviewCanvas } from './components/PreviewCanvas.tsx';
 import { WaferSizeField } from './components/WaferSizeField.tsx';
 import type { CenterMode } from './model/designParams.ts';
-import { computeDesignState, DEFAULT_INPUTS, type RawInputs } from './state/designState.ts';
+import { computeDesignState, DEFAULT_INPUTS, MAX_GRID_ROWS_COLS, type RawInputs } from './state/designState.ts';
 
 export function App() {
   const [inputs, setInputs] = useState<RawInputs>(DEFAULT_INPUTS);
@@ -51,6 +51,13 @@ export function App() {
             </p>
           )}
 
+          {state.gridTooLarge && (
+            <p className="no-fit-warning">
+              Grid too large: the design would need more than {MAX_GRID_ROWS_COLS} dies along one axis or the
+              other. Try a larger die or street width.
+            </p>
+          )}
+
           <ExportPanel
             filename={inputs.filename}
             onFilenameChange={(value) => setField('filename', value)}
@@ -69,8 +76,8 @@ export function App() {
             </>
           ) : (
             <p className="preview-placeholder">
-              {state.noFit
-                ? 'Adjust the values above to fit dies on the wafer.'
+              {state.noFit || state.gridTooLarge
+                ? 'Adjust the values above to see a preview.'
                 : 'Enter valid values above to see a preview.'}
             </p>
           )}
