@@ -43,3 +43,9 @@ tool can be shared or run straight off the filesystem.
 A port of the `dicing_lane_designer` Python CLI. The geometry and auto-fit math
 follow that tool's modules directly; the per-screen prompt flow is replaced by a
 single reactive derivation from the current form state.
+
+## License
+
+Code is licensed under the [Apache License 2.0](LICENSE). The embedded Open
+Sans font remains under the SIL Open Font License 1.1 (see `src/index.css`),
+and the CNF logo is not covered by this license.
