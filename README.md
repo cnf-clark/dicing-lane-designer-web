@@ -24,6 +24,15 @@ reports the resulting dimensions and size up front, refuses anything past a hard
 limit, and warns when the streets are too thin to resolve cleanly at the chosen
 resolution.
 
+## Analytics
+
+The deployed site embeds [GoatCounter](https://www.goatcounter.com/) to count
+visitors: pageviews, unique visitors, referrers, and country-level location. The
+visitor's IP is used only to derive the country at the edge and is not stored; no
+cookies are set and no personal data is collected. The tracker never counts
+`localhost` or `file://` sessions and filters bot traffic on its own. Anyone can
+opt their own browser out by appending `#toggle-goatcounter` to the URL.
+
 ## Development
 
 ```
